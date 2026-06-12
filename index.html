@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Exchange Terminal</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(17, 24, 39, 0.7);
+            --accent-glow: #00f2fe;
+            --accent-secondary: #4facfe;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at center, #1e293b 0%, var(--bg-color) 100%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Glavni terminal panel (Glassmorphism) */
+        .terminal-container {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 
+                        0 0 40px rgba(0, 242, 254, 0.05);
+            position: relative;
+        }
+
+        /* Svjetlosna linija na vrhu za futuristički efekt */
+        .terminal-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 0;
+            margin-bottom: 35px;
+            font-size: 22px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        /* Originalni input stil */
+        input[type="number"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-sizing: border-box;
+            color: #fff;
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .input-label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: #151f32;
+            padding: 0 8px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-glow);
+            border-radius: 4px;
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        /* Red s valutama */
+        .currency-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .select-box {
+            position: relative;
+            flex: 1;
+        }
+
+        select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all 0.3s ease;
+            text-align-last: center;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-secondary);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Ikona za zamjenu u sredini */
+        .swap-icon {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 18px;
+            user-select: none;
+        }
+
+        /* Veliki neonski panel za rezultat */
+        .display-panel {
+            background: linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.2) 100%);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+        }
+
+        .display-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(0, 242, 254, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .display-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .display-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+
+        /* Info tekst na dnu */
+        .status-bar {
+            margin-top: 30px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            letter-spacing: 0.5px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 20px;
+        }
+
+        /* Uklanjanje strelica iz input-a za ljepši izgled */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body>
+
+<div class="terminal-container">
+    <h2>Currency Terminal</h2>
+    
+    <div class="input-wrapper">
+        <span class="input-label">Iznos za konverziju</span>
+        <input type="number" id="amount" value="100" autocomplete="off">
+    </div>
+
+    <div class="currency-row">
+        <div class="select-box">
+            <span class="input-label">Iz</span>
+            <select id="fromCurrency"></select>
+        </div>
+        
+        <div class="swap-icon">⇄</div>
+        
+        <div class="select-box">
+            <span class="input-label">U</span>
+            <select id="toCurrency"></select>
+        </div>
+    </div>
+
+    <div class="display-panel">
+        <span class="display-label">Izračunata vrijednost</span>
+        <h3 class="display-value" id="resultDisplay">0.00</h3>
+    </div>
+
+    <div class="status-bar" id="updateTime">Učitavanje mrežnih podataka...</div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:3000/api/rates';
+    let exchangeRates = {};
+
+    // 1. Dohvaćanje podataka s vašeg REST servisa
+    async function fetchRates() {
+        try {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+            
+            exchangeRates = data.rates;
+            
+            populateSelectOptions(Object.keys(exchangeRates));
+            
+            // Formatiranje datuma za ljepši prikaz
+            const dateObj = new Date(data.date);
+            document.getElementById('updateTime').innerText = `Mreža aktivna • Tečaj ažuriran: ${dateObj.toLocaleString('hr-HR')}`;
+            
+            calculateConversion();
+        } catch (error) {
+            console.error("Greška:", error);
+            document.getElementById('updateTime').style.color = "#ff4a4a";
+            document.getElementById('updateTime').innerText = "Prekid veze • Provjerite radi li server.js";
+        }
+    }
+
+    // 2. Popunjavanje izbornika
+    function populateSelectOptions(currencies) {
+        const fromSelect = document.getElementById('fromCurrency');
+        const toSelect = document.getElementById('toCurrency');
+
+        currencies.forEach(currency => {
+            fromSelect.add(new Option(currency, currency));
+            toSelect.add(new Option(currency, currency));
+        });
+
+        fromSelect.value = 'EUR';
+        toSelect.value = 'USD';
+    }
+
+    // 3. Klijentska logika izračuna
+    function calculateConversion() {
+        const amount = parseFloat(document.getElementById('amount').value);
+        const from = document.getElementById('fromCurrency').value;
+        const to = document.getElementById('toCurrency').value;
+
+        if (isNaN(amount) || amount <= 0) {
+            document.getElementById('resultDisplay').innerText = `0.00 ${to}`;
+            return;
+        }
+
+        const rateFrom = exchangeRates[from];
+        const rateTo = exchangeRates[to];
+        
+        // Formula preko bazne valute
+        const result = (amount / rateFrom) * rateTo;
+
+        // Prikaz rezultata s neonskim sjajem
+        document.getElementById('resultDisplay').innerText = `${result.toLocaleString('hr-HR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${to}`;
+    }
+
+    // Osvježavanje na svaki unos
+    document.getElementById('amount').addEventListener('input', calculateConversion);
+    document.getElementById('fromCurrency').addEventListener('change', calculateConversion);
+    document.getElementById('toCurrency').addEventListener('change', calculateConversion);
+
+    // Pokreni
+    fetchRates();
+</script>
+
+</body>
+</html>
